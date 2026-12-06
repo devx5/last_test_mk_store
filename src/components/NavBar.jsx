@@ -111,12 +111,12 @@ export default function Navbar() {
     <div
       lang="ar"
       dir="rtl"
-      className={`w-full bg-transparent font-['Cairo',sans-serif] absolute top-0 left-0 right-0 z-[999] transition-transform duration-300 ${
+      className={`bg-gradient-to-b from-[#659287] to-[#CFECF3] w-full bg-transparent font-['Cairo',sans-serif] relative z-[999] transition-transform duration-300 ${
         showNavbar ? 'translate-y-0' : '-translate-y-full'
       }`}
     >
       {/* Main Navbar */}
-      <header className="bg-transparent relative z-[999]">
+      <header className="bg-transparent sticky top-0 relative z-[999]">
         <div className="w-full px-0 lg:px-8">
           <div className="w-full flex items-center justify-between h-20 px-1">
 
