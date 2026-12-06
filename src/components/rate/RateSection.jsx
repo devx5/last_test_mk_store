@@ -2,42 +2,73 @@ import React, { useState } from 'react';
 import ReviewCard from './ReviewCard';
 import AddReviewForm from './AddReviewForm';
 
+function sanitizeReview(reviewItem) {
+  if (!reviewItem || typeof reviewItem !== 'object') return null;
+
+  const safeName = String(reviewItem.name || 'عميل').trim().slice(0, 80) || 'عميل';
+  const safeRole = String(reviewItem.role || 'مشتري').trim().slice(0, 40) || 'مشتري';
+  const safeComment = String(reviewItem.comment || '').trim().slice(0, 500);
+  if (!safeComment) return null;
+
+  const parsedRating = Number(reviewItem.rating);
+  const safeRating = Number.isFinite(parsedRating)
+    ? Math.max(1, Math.min(5, Math.round(parsedRating)))
+    : 5;
+
+  const safeId =
+    reviewItem.id !== undefined && reviewItem.id !== null && String(reviewItem.id).trim() !== ''
+      ? reviewItem.id
+      : `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  return {
+    id: safeId,
+    name: safeName,
+    role: safeRole,
+    comment: safeComment,
+    rating: safeRating,
+  };
+}
+
 export default function TestimonialsSection() {
-  // حالة تخزين بيانات التقييمات المعروضة
   const [reviews, setReviews] = useState([
     {
       id: 1,
       name: 'سارة أحمد',
-      role: 'مشتري ',
+      role: 'مشتري',
       comment: 'منتجات المكياج اصلية وثباتها عالي جداً التوصيل كان سريع والخدمة ممتازة',
       rating: 5,
     },
     {
       id: 2,
       name: 'محمد خالد',
-      role: 'مشتري ',
+      role: 'مشتري',
       comment: 'طلب عطر جوتشي وكان رائع وثابت، شكراً لمتجر مكه على المصداقية.',
       rating: 5,
     },
     {
       id: 3,
       name: 'منى محمود',
-      role: 'مشتري ',
+      role: 'مشتري',
       comment: 'الأسعار ممتازة وعروض العناية بالشعر فرقت معايا جداً أنصح به بشدة.',
       rating: 4,
     },
   ]);
   const [showAll, setShowAll] = useState(false);
-  // دالة إضافة تقييم جديد واستقباله من الابن الفورم
+
   const handleAddReview = (reviewItem) => {
-    setReviews([reviewItem, ...reviews]);
+    const cleanReview = sanitizeReview(reviewItem);
+    if (!cleanReview) return;
+    setReviews((prev) => [cleanReview, ...prev]);
   };
 
+  const visibleReviews = showAll ? reviews : reviews.slice(0, 3);
+
   return (
-    <section  className=" bg-gradient-to-b from-[#CFECF3] to-[#659287] px-4 py-10 sm:px-6 lg:px-8" dir="rtl z-10" >
+    <section
+      className="bg-gradient-to-b from-[#CFECF3] to-[#659287] px-4 py-10 sm:px-6 lg:px-8 z-10"
+      dir="rtl"
+    >
       <div className="bg-white/30 p-10 rounded-2xl shadow-lg">
-      
-        {/* عنوان السيكشن */}
         <div className="text-center my-8">
           <h2 className="text-3xl py-3 font-extrabold text-gray-900 tracking-tight sm:text-4xl">
             آراء عملائنا المميزين
@@ -46,24 +77,25 @@ export default function TestimonialsSection() {
             نعتز بثقتكم ونسعى دائماً لتقديم أفضل تجربة تسوق مستحضرات تجميل وعطور.
           </p>
         </div>
-       {/* شبكة الكروت */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 ">
-          {(showAll ? reviews : reviews.slice(0, 3)).map((review) => (
-            <ReviewCard key={review.id} review={review} />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+          {visibleReviews.map((review, index) => (
+            <ReviewCard key={review.id ?? `review-${index}`} review={review} />
           ))}
         </div>
-        {/* زرار عرض الكل أو العودة للشكل المختصر */}
-        <div  className="text-center py-10">
+
+        <div className="text-center py-10">
           <button
             type="button"
-            onClick={() => setShowAll(!showAll)}
-            className=" px-6 py-3 bg-white/80 border-2 border-emerald-600 text-emerald-600 font-bold rounded-xl hover:bg-emerald-600 hover:text-white active:bg-emerald-600 active:text-white transition-all duration-300 shadow-sm cursor-pointer"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="px-6 py-3 bg-white/80 border-2 border-emerald-600 text-emerald-600 font-bold rounded-xl hover:bg-emerald-600 hover:text-white active:bg-emerald-600 active:text-white transition-all duration-300 shadow-sm cursor-pointer"
           >
             {showAll ? 'إخفاء التعليقات' : 'عرض جميع التعليقات'}
           </button>
         </div>
-        {/* نموذج إضافة رأي */}
+
         <AddReviewForm onAddReview={handleAddReview} />
       </div>
     </section>
-  ); }
+  );
+}

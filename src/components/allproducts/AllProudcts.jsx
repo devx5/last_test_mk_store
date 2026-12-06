@@ -1,5 +1,4 @@
-import React, { useContext, useState, useMemo } from 'react';
-
+import React, { useContext, useState, useMemo, useRef, useEffect } from 'react';
 
 import hairlogo from '../../assets/img/icon/hairlogo.jpg';
 import skin from '../../assets/img/icon/skin.webp';
@@ -16,33 +15,37 @@ import MobileFilterBar from './MobileFilterBar.jsx';
 import ProductCard from './ProductCard.jsx';
 import ProductsSkeleton from './ProductsSkeleton.jsx';
 
-// استدعاء الكونتكست العام للمنتجات (عدل المسار حسب مكان الملف عندك)
-import { ProductsContext } from '../../context/ProductContext.jsx'; 
+import { ProductsContext } from '../../context/ProductContext.jsx';
 
-// استدعاء مكونات الفلترة من مجلد sidebar
 import FilterSidebar from '../sideBar/FilterSidebar.jsx';
 import FilterDrawer from '../sideBar/FilterDrawer.jsx';
-
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
 const ALLProudcts = () => {
-  //  جلبنا المنتجات وحالة التحميل من الكونتكست مباشرة 
-const { products, loading } = useContext(ProductsContext);
+  const { products, loading } = useContext(ProductsContext);
 
   const [ratings, setRatings] = useState({});
   const [addedItems, setAddedItems] = useState({});
-
-  // حالة التحكم في دراور الموبايل
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // حالة الفلاتر
+  const timersRef = useRef({});
+
   const [filters, setFilters] = useState({
     searchQuery: '',
     category: 'all',
     maxPrice: 2000,
     brands: [],
   });
+
+  useEffect(() => {
+    const timersMap = timersRef.current;
+    return () => {
+      Object.values(timersMap).forEach((timerId) => {
+        if (timerId) clearTimeout(timerId);
+      });
+    };
+  }, []);
 
   const handleResetFilters = () => {
     setFilters({
@@ -53,7 +56,6 @@ const { products, loading } = useContext(ProductsContext);
     });
   };
 
-  // بيانات الأقسام مع الصور الخاصة بها
   const categories = [
     { id: 1, name: 'العناية بالبشرة', icon: skin },
     { id: 2, name: 'العناية بالشعر', icon: hairlogo },
@@ -66,137 +68,142 @@ const { products, loading } = useContext(ProductsContext);
     { id: 9, name: 'المكملات', icon: supp },
   ];
 
-  // (تم الاستغناء عن useEffect الـ axios هنا لأنه أصبح في الكونتكست العام بالخارج)
-
-  // منطق تصفية وترتيب المنتجات الذكي
   const filteredProducts = useMemo(() => {
-    const query = filters.searchQuery.trim().toLowerCase();
+    const safeProducts = Array.isArray(products) ? products : [];
+    const rawQuery = String(filters?.searchQuery || '').slice(0, 120);
+    const query = rawQuery.trim().toLowerCase();
+    const safeCategory = String(filters?.category || 'all');
+    const parsedMaxPrice = Number(filters?.maxPrice);
+    const safeMaxPrice =
+      Number.isFinite(parsedMaxPrice) && parsedMaxPrice >= 0
+        ? Math.min(parsedMaxPrice, 1000000)
+        : 2000;
+    const safeBrands = Array.isArray(filters?.brands) ? filters.brands : [];
 
-    // تصفية المنتجات (Filtering) باستخدام includes لتشمل البداية والنهاية والمنتصف
-    let result = products.filter((product) => {
-      if (query && !product.title.toLowerCase().includes(query)) {
+    const result = safeProducts.filter((product) => {
+      if (!product || typeof product !== 'object') return false;
+
+      const title = String(product.title || '').toLowerCase();
+      if (query && !title.includes(query)) {
         return false;
       }
 
-      // فلترة بالقسم
-      if (filters.category !== 'all' && product.category !== filters.category) {
+      if (safeCategory !== 'all' && String(product.category || '') !== safeCategory) {
         return false;
       }
 
-      // فلترة بالسعر الأقصى
-      if (product.price > filters.maxPrice) {
+      const price = Number(product.price);
+      if (Number.isFinite(price) && price > safeMaxPrice) {
         return false;
       }
 
-      // فلترة بالماركة
-      if (filters.brands.length > 0 && !filters.brands.includes(product.brand)) {
+      if (safeBrands.length > 0 && !safeBrands.includes(product.brand)) {
         return false;
       }
 
       return true;
     });
 
-    // 2. ترتيب النتائج (Sorting): وضع المنتجات التي تبدأ بالحرف في المقدمة أولاً
     if (query) {
       result.sort((a, b) => {
-        const titleA = a.title.toLowerCase();
-        const titleB = b.title.toLowerCase();
+        const titleA = String(a?.title || '').toLowerCase();
+        const titleB = String(b?.title || '').toLowerCase();
 
         const startsA = titleA.startsWith(query);
         const startsB = titleB.startsWith(query);
 
-        if (startsA && !startsB) return -1; // اجعل A في المقدمة
-        if (!startsA && startsB) return 1;  // اجعل B في المقدمة
-        return 0; // اتركهما كما هما إذا تساويا
+        if (startsA && !startsB) return -1;
+        if (!startsA && startsB) return 1;
+        return 0;
       });
     }
 
     return result;
   }, [products, filters]);
 
-  // دالة لتحديث التقييم عند النقر على نجمة
   const handleRate = (productId, newRating) => {
-    setRatings(prev => ({
+    const safeRating = Math.max(0, Math.min(5, Number(newRating) || 0));
+    setRatings((prev) => ({
       ...prev,
-      [productId]: newRating
+      [productId]: safeRating,
     }));
   };
 
-  // دالة إضافة المنتج إلى السلة مع تفعيل أنيميشن مؤقت للزر
   const handleAddToCart = (product) => {
-    setAddedItems(prev => ({ ...prev, [product.id]: true }));
+    if (!product || product.id === undefined || product.id === null) return;
+    const productId = product.id;
 
-    // إرجاع الزر لحالته الطبيعية بعد ثانيتين
-    setTimeout(() => {
-      setAddedItems(prev => ({ ...prev, [product.id]: false }));
+    setAddedItems((prev) => ({ ...prev, [productId]: true }));
+
+    if (timersRef.current[productId]) {
+      clearTimeout(timersRef.current[productId]);
+    }
+
+    timersRef.current[productId] = setTimeout(() => {
+      setAddedItems((prev) => ({ ...prev, [productId]: false }));
+      delete timersRef.current[productId];
     }, 2000);
   };
 
-    if (loading) {
-       return <ProductsSkeleton />;
-       
-    }
-
+  if (loading) {
+    return <ProductsSkeleton />;
+  }
 
   return (
-    <div className=" px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
-   <div className='max-w-7xl mx-auto'>
-     {/* 1. سيكشن الأقسام */}
-      <CategorySection categories={categories} />
-     
-     {/* 2. شريط فلترة الموبايل */}
-      <MobileFilterBar 
-        productCount={filteredProducts.length} 
-        onOpenDrawer={() => setIsDrawerOpen(true)} 
-      />
+    <div className="px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
+      <div className="max-w-7xl mx-auto">
+        <CategorySection categories={categories} />
 
-      {/* دراور الموبايل والتابلت */}
-      <FilterDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        filters={filters}
-        setFilters={setFilters}
-        onReset={handleResetFilters}
-      />
+        <MobileFilterBar
+          productCount={filteredProducts.length}
+          onOpenDrawer={() => setIsDrawerOpen(true)}
+        />
 
-      {/* 2. السيكشن الرئيسي: السايد بار + شبكة المنتجات المفلترة */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        
-        {/* السايد بار للشاشات الكبيرة */}
-        <div className="hidden xl:w-80 shrink-0  lg:block sticky top-6">
-          <FilterSidebar
-            filters={filters}
-            setFilters={setFilters}
-            onReset={handleResetFilters}
-          />
+        <FilterDrawer
+          isOpen={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          filters={filters}
+          setFilters={setFilters}
+          onReset={handleResetFilters}
+        />
+
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          <div className="hidden xl:w-80 shrink-0 lg:block sticky top-6">
+            <FilterSidebar
+              filters={filters}
+              setFilters={setFilters}
+              onReset={handleResetFilters}
+            />
+          </div>
+
+          <div className="flex-1 w-full">
+            {filteredProducts.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center shadow-sm">
+                <div className="text-5xl mb-4">🔍</div>
+                <h3 className="text-lg font-bold text-gray-800 mb-2">
+                  لا توجد منتجات تطابق الفلاتر
+                </h3>
+                <p className="text-xs text-gray-500">
+                  جرب تغيير خيارات البحث أو إزالة بعض الفلاتر لعرض نتائج أكثر.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                {filteredProducts.map((product, index) => (
+                  <ProductCard
+                    key={product.id ?? `product-${index}`}
+                    product={product}
+                    rating={ratings[product.id]}
+                    isAdded={Boolean(addedItems[product.id])}
+                    onRate={handleRate}
+                    onAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-
-        {/* عرض المنتجات المفلترة */}
-        <div className="flex-1 w-full">
-          {filteredProducts.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center shadow-sm">
-              <div className="text-5xl mb-4">🔍</div>
-              <h3 className="text-lg font-bold text-gray-800 mb-2">لا توجد منتجات تطابق الفلاتر</h3>
-              <p className="text-xs text-gray-500">جرب تغيير خيارات البحث أو إزالة بعض الفلاتر لعرض نتائج أكثر.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {filteredProducts.map(product => (
-               <ProductCard 
-                  key={product.id}
-                  product={product}
-                  rating={ratings[product.id]}
-                  isAdded={addedItems[product.id]}
-                  onRate={handleRate}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
       </div>
-</div>
     </div>
   );
 };

@@ -1,26 +1,41 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
-
-
-// 1. إنشاء الكونتكست
 export const ProductsContext = createContext();
 
-// 2. إنشاء الـ Provider المسؤول عن جلب وتخزين المنتجات وتوزيعها
 export const ProductsProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('https://dummyjson.com/products')
-      .then(response => {
-        setProducts(response.data.products);
-        setLoading(false);
+    const controller = new AbortController();
+
+    axios
+      .get('https://dummyjson.com/products', {
+        signal: controller.signal,
+        timeout: 10000,
       })
-      .catch(error => {
-        console.error("Error fetching data:", error);
-        setLoading(false);
+      .then((response) => {
+        const items = Array.isArray(response?.data?.products)
+          ? response.data.products
+          : [];
+        setProducts(items);
+      })
+      .catch((error) => {
+        if (axios.isCancel?.(error) || error?.code === 'ERR_CANCELED') {
+          return;
+        }
+        setProducts([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   return (

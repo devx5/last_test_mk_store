@@ -1,99 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import herophoto from '../assets/img/herophoto.jpeg';
-import herophoto2 from '../assets/img/herophoto2.jpeg';
-import selfcare from '../assets/img/icon/selfcare.jpg';
+import React, { useEffect, useRef, useState } from 'react';
+import heroCutout from '../assets/img/New folder/herocutout.png';
 
 export default function HeroSection() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const slides = [
-    {
-      image: herophoto,
-    },
-    {
-      image: herophoto2,
-    },
-    {
-      image: selfcare,
-    },
-  ];
+  const sectionRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [pulseActive, setPulseActive] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
 
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  };
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
 
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleAnimationEnd = (e) => {
+    if (e.animationName === 'heroSlowFadeUp') {
+      setPulseActive(true);
+    }
   };
 
   return (
-    <div className="w-full p-0 flex justify-center">
-      {/* الحاوية الرئيسية للهيرو سيكشن */}
-      <div className="relative w-full h-[88vh] overflow-hidden flex justify-center items-center">
+    <section
+      ref={sectionRef}
+      dir="rtl"
+      className="relative w-full min-h-[88vh] overflow-hidden bg-gradient-to-b from-[#CFECF3] to-[#659287] flex items-center"
+    >
+      <style>{`
+        @keyframes heroSlowFadeUp {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 145px, 0) scale(0.9);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+        }
+
+        @keyframes heroTextFadeIn {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 44px, 0);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+          }
+        }
+
+        @keyframes heroPulseScale {
+          0%, 100% {
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+          50% {
+            transform: translate3d(0, -7px, 0) scale(1.075);
+          }
+        }
+
+        .hero-fade-up-slow {
+          animation: heroSlowFadeUp 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+
+        .hero-text-fade {
+          animation: heroTextFadeIn 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          will-change: transform, opacity;
+        }
+
+        .hero-pulse-scale {
+          animation: heroPulseScale 3.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+          will-change: transform;
+        }
+      `}</style>
+
+      {/* حاوية المحتوى بنفس مساحة الهيرو سيكشن مع توسيع مساحة النص لليسار */}
+      <div className="w-full mx-auto px-3 sm:px-6 lg:px-8 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 items-center justify-items-center lg:justify-items-stretch gap-4 lg:gap-6">
         
-        {slides[currentIndex].image ? (
-          // لو السلايد عبارة عن صورة (الإعلان الاحترافي)
-          <img 
-            src={slides[currentIndex].image} 
-            alt="إعلان المجموعة الملكية" 
-            className="w-full h-full object-cover block object-center" 
+        {/* جانب الهوية بمساحة أوسع وحجم نص أكبر وحركة Fade In أبطأ بدون Scale */}
+        <div
+          className={`mx-auto lg:mx-0 mr-0 lg:mr-15 lg:col-span-5 text-center w-full space-y-6 order-2 lg:order-1 ${
+            isVisible ? 'hero-text-fade' : 'opacity-0 translate-y-11'
+          }`}
+        >
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-gray-900 leading-tight">
+            جمالك يبدأ بعناية حقيقية
+          </h1>
+          <p className="text-xl sm:text-2xl xl:text-[28px] text-gray-600 leading-relaxed max-w-none w-full">
+            نحن علامة متخصصة في منتجات العناية بالبشرة ومستحضرات التجميل المختارة بعناية، نجمع بين الجودة العالية والتركيبات اللطيفة لنمنحك تجربة يومية تعبر عن هويتك بثقة.
+          </p>
+        </div>
+
+        {/* جانب الصورة المفرغة في النص في التخطيط العمودي وفي نفس مكانه في الديسكتوب */}
+        <div className="mx-auto lg:mx-0 mr-0 lg:mr-18 lg:col-span-6 w-full min-h-[360px] sm:min-h-[480px] lg:min-h-[78vh] flex items-center justify-center lg:justify-end order-1 lg:order-2">
+          <img
+            src={heroCutout}
+            alt="منتجات العناية بالبشرة والتجميل"
+            onAnimationEnd={handleAnimationEnd}
+            className={`mx-auto lg:mx-0 w-[96%] sm:w-[90%] md:w-[86%] lg:w-full max-w-[960px] max-h-[470px] sm:max-h-[590px] lg:max-h-[83vh] h-auto object-contain select-none lg:-translate-x-8 xl:-translate-x-14 ${
+              isVisible ? 'hero-fade-up-slow' : 'opacity-0 translate-y-28 scale-95'
+            } ${pulseActive ? 'hero-pulse-scale' : ''}`}
           />
-        ) : (
-          // لو السلايد عبارة عن نص عادي (باقي السلايدات)
-          <div className="w-full h-full bg-blue-500 flex flex-col justify-center items-center text-center p-5">
-            <h1 className="text-[36px] font-bold mb-4 text-white">
-              {slides[currentIndex].title}
-            </h1>
-            <p className="text-[18px] mb-6 text-white">
-              {slides[currentIndex].subtitle}
-            </p>
-            <button className="bg-white text-gray-800 font-bold py-[10px] px-[24px] rounded-[30px] border-none cursor-pointer">
-              تسوق الآن
-            </button>
-          </div>
-        )}
-
-        {/* أزرار التنقل بالأسهم (يمين ويسار) */}
-        <button 
-          onClick={prevSlide}
-          className="absolute left-[15px] top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/80 hover:bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:text-pink-600 transition-all duration-300 cursor-pointer font-bold text-lg"
-          title="السابق"
-        >
-          &larr;
-        </button>
-
-        <button 
-          onClick={nextSlide}
-          className="absolute right-[15px] top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/80 hover:bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:text-pink-600 transition-all duration-300 cursor-pointer font-bold text-lg"
-          title="التالي"
-        >
-          &rarr;
-        </button>
-
-        {/* مؤشر النقاط التفاعلي أسفل الصورة */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-black/30 px-3 py-1.5 rounded-full backdrop-blur-sm">
-          {slides.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                currentIndex === index 
-                  ? 'w-8 bg-pink-500' // النقطة الحالية تكون أطول بالعرض وبلون مميز
-                  : 'w-2.5 bg-white/60 hover:bg-white' // النقط الباقية أصغر
-              }`}
-              title={`الانتقال للصورة ${index + 1}`}
-            />
-          ))}
         </div>
 
       </div>
-    </div>
+    </section>
   );
 }

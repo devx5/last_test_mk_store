@@ -3,7 +3,7 @@ import React from 'react';
 export default function SkinQuizBanner() {
   return (
     <section className="py-10 bg-gradient-to-b from-[#CFECF3] to-[#659287] ">
-      <div className="container mx-auto px-4 bg-white/30 py-10 rounded-2xl shadow-lg">
+      <div className="container mx-auto px-4 py-10 rounded-2xl shadow-lg">
         <div className="relative overflow-hidden rounded-3xl  p-8 sm:p-12 text-white shadow-xl bg-white/10">
           
           {/* دوائر خلفية جمالية */}

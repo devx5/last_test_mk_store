@@ -1,41 +1,75 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
-// 1. استدعاء الكونتكست العام (عدل المسار حسب مكان الملف عندك)
 import { ProductsContext } from '../context/ProductContext';
 
+function getSafeImageUrl(rawUrl, fallback = '') {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const ProductsSection = () => {
-  // 2. جلب المنتجات وحالة التحميل من الكونتكست مباشرة
   const { products, loading } = useContext(ProductsContext);
 
   const [ratings, setRatings] = useState({});
   const [addedItems, setAddedItems] = useState({});
+  const timersRef = useRef({});
 
-  // دالة لتحديث التقييم عند النقر على نجمة
+  useEffect(() => {
+    const timersMap = timersRef.current;
+    return () => {
+      Object.values(timersMap).forEach((timerId) => {
+        if (timerId) clearTimeout(timerId);
+      });
+    };
+  }, []);
+
   const handleRate = (productId, newRating) => {
-    setRatings(prev => ({
+    if (productId === undefined || productId === null) return;
+    const safeRating = Math.max(0, Math.min(5, Number(newRating) || 0));
+    setRatings((prev) => ({
       ...prev,
-      [productId]: newRating
+      [productId]: safeRating,
     }));
   };
 
   const handleAddToCart = (product) => {
-    setAddedItems(prev => ({ ...prev, [product.id]: true }));
+    if (!product || product.id === undefined || product.id === null) return;
+    const productId = product.id;
 
-    // إرجاع الزر لحالته الطبيعية بعد ثانيتين
-    setTimeout(() => {
-      setAddedItems(prev => ({ ...prev, [product.id]: false }));
+    setAddedItems((prev) => ({ ...prev, [productId]: true }));
+
+    if (timersRef.current[productId]) {
+      clearTimeout(timersRef.current[productId]);
+    }
+
+    timersRef.current[productId] = setTimeout(() => {
+      setAddedItems((prev) => ({ ...prev, [productId]: false }));
+      delete timersRef.current[productId];
     }, 2000);
   };
 
+  const safeProducts = Array.isArray(products) ? products : [];
+
   if (loading) {
     return (
-      <div className="px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl  ">
-        <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">منتجات التجميل والعناية</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-7xl mx-auto ">
-          
+      <div className="px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
+        <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">
+          منتجات التجميل والعناية
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
           {[...Array(6)].map((_, index) => (
             <div
               key={index}
@@ -66,106 +100,126 @@ const ProductsSection = () => {
             </div>
           ))}
         </div>
-        
       </div>
     );
   }
 
   return (
-    <section className="py-1 px-4 md:px-8  mx-auto  bg-gradient-to-b from-[#CFECF3] to-[#659287]" >
+    <section className="py-1 px-4 md:px-8 mx-auto bg-gradient-to-b from-[#CFECF3] to-[#659287]">
       <div className="bg-white/30 p-10 rounded-2xl shadow-md max-w-7xl mx-auto">
-      <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">منتجات التجميل والعناية</h2>
+        <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">
+          منتجات التجميل والعناية
+        </h2>
 
-      {/* شبكة الكروت المتجاوبة */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-h-[900px] lg:max-h-[920px] overflow-hidden transition-all duration-500 ">
-        {products.map((product) => {
-          const currentRating = ratings[product.id] || Math.round(product.rating || 0);
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-h-[900px] lg:max-h-[920px] overflow-hidden transition-all duration-500">
+          {safeProducts.map((product, index) => {
+            if (!product || typeof product !== 'object') return null;
 
-          return (
-            <div
-              key={product.id}
-              className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md active:shadow-md transition-all duration-300 flex flex-col justify-between group"
-            >
-              {/* صورة المنتج */}
-              <Link to={`/product/${product.id}`} title="details" className="overflow-hidden relative bg-gray-50 h-52">
-                <img
-                  src={product.thumbnail}
-                  alt={product.title}
-                  className="w-full h-full object-cover group-hover:scale-105 group-active:scale-105 transition-transform duration-500"
-                />
-              </Link>
+            const productId = product.id;
+            const safeIdParam = encodeURIComponent(String(productId ?? index));
+            const rawRating =
+              ratings[productId] !== undefined
+                ? ratings[productId]
+                : Math.round(Number(product.rating) || 0);
+            const currentRating = Math.max(0, Math.min(5, Number(rawRating) || 0));
+            const safeTitle = String(product.title || 'منتج');
+            const safeDescription = String(product.description || '');
+            const safePrice = Math.max(0, Number(product.price) || 0);
+            const safeThumbnail = getSafeImageUrl(product.thumbnail, '');
+            const isAdded = Boolean(addedItems[productId]);
 
-              {/* تفاصيل المنتج */}
-              <div className="p-4 flex-1 flex flex-col justify-between ">
-                <Link to={`/product/${product.id}`} title="details" className="flex-1">
-                  <h3 className="font-bold text-gray-800 text-lg mb-1">{product.title}</h3>
-                  <p className="text-gray-500 text-sm line-clamp-2 mb-4">{product.description}</p>
+            return (
+              <div
+                key={productId ?? `product-sec-${index}`}
+                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md active:shadow-md transition-all duration-300 flex flex-col justify-between group"
+              >
+                <Link
+                  to={`/product/${safeIdParam}`}
+                  title="details"
+                  className="overflow-hidden relative bg-gray-50 h-52"
+                >
+                  {safeThumbnail && (
+                    <img
+                      src={safeThumbnail}
+                      alt={safeTitle}
+                      className="w-full h-full object-cover group-hover:scale-105 group-active:scale-105 transition-transform duration-500"
+                    />
+                  )}
                 </Link>
 
-                {/* السعر */}
-                <div className="flex items-center justify-between mt-2">
-                  <span className="font-bold text-emerald-700 text-lg">
-                    {product.price} $
-                  </span>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <Link to={`/product/${safeIdParam}`} title="details" className="flex-1">
+                    <h3 className="font-bold text-gray-800 text-lg mb-1">{safeTitle}</h3>
+                    <p className="text-gray-500 text-sm line-clamp-2 mb-4">{safeDescription}</p>
+                  </Link>
+
+                  <div className="flex items-center justify-between mt-2">
+                    <span className="font-bold text-emerald-700 text-lg">
+                      {safePrice.toFixed(2)} $
+                    </span>
+                  </div>
+                </div>
+
+                <div className="px-4 pb-2 flex items-center justify-center gap-1 dir-ltr">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => handleRate(productId, star)}
+                      className="focus:outline-none transition-transform hover:scale-125 active:scale-125 duration-150 cursor-pointer"
+                    >
+                      <i
+                        className={`fa-star ${
+                          star <= currentRating
+                            ? 'fa-solid text-amber-400'
+                            : 'fa-regular text-gray-300'
+                        } text-lg`}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                <div className="p-4 pt-0">
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    className={`w-full text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center cursor-pointer gap-2 ${
+                      isAdded
+                        ? 'bg-green-600 hover:bg-green-700 active:bg-green-700'
+                        : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'
+                    }`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <span>تمت الإضافة بنجاح</span>
+                        <i className="fa-solid fa-check" style={{ color: 'rgb(255, 255, 255)' }} />
+                      </>
+                    ) : (
+                      <>
+                        <span>تسوق الآن</span>
+                        <i
+                          className="fa-solid fa-cart-shopping"
+                          style={{ color: 'rgb(255, 255, 255)' }}
+                        />
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
+            );
+          })}
+        </div>
 
-              {/* النجوم التفاعلية */}
-              <div className="px-4 pb-2 flex items-center justify-center gap-1 dir-ltr">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => handleRate(product.id, star)}
-                    className="focus:outline-none transition-transform hover:scale-125 active:scale-125 duration-150  cursor-pointer"
-                  >
-                    <i
-                      className={`fa-star ${star <= currentRating ? 'fa-solid text-amber-400' : 'fa-regular text-gray-300'} text-lg`}
-                    ></i>
-                  </button>
-                ))}
-              </div>
-
-              {/* زر تسوق الآن */}
-              <div className="p-4 pt-0 ">
-                <button
-                  onClick={() => handleAddToCart(product)}
-                  className={`w-full text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center cursor-pointer gap-2 ${
-                    addedItems[product.id]
-                      ? 'bg-green-600 hover:bg-green-700 active:bg-green-700'
-                      : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'
-                  }`}
-                >
-                  {addedItems[product.id] ? (
-                    <>
-                      <span>تمت الإضافة بنجاح!</span>
-                      <i className="fa-solid fa-check" style={{ color: "rgb(255, 255, 255)" }}></i>
-                    </>
-                  ) : (
-                    <>
-                      <span>تسوق الآن</span>
-                      <i className="fa-solid fa-cart-shopping" style={{ color: "rgb(255, 255, 255)" }}></i>
-                    </>
-                  )}
-                </button>
-              </div>
-
-            </div>
-          );
-        })}
+        <div className="mt-18 md:py-4 lg:py-10 text-center">
+          <Link
+            to="/all-products"
+            className="inline-block bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 shadow-md"
+          >
+            <i className="fa-solid fa-arrow-left mr-2" />
+            <span>عرض الكل</span>
+          </Link>
+        </div>
       </div>
-
-      {/* زر عرض الكل */}
-      <div className="mt-18 md:py-4 lg:py-10 text-center ">
-        <Link
-          to="/all-products"
-          className="inline-block bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 shadow-md"
-        >
-          <i className="fa-solid fa-arrow-left mr-2"></i>
-          <span>عرض الكل</span>
-        </Link>
-      </div>
-</div>
     </section>
   );
 };

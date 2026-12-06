@@ -1,6 +1,5 @@
-import { useState } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import './App.css'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import './App.css';
 import NavBar from './components/NavBar.jsx';
 import HeroSection from './components/HeroSection.jsx';
 import ProudctSection from './components/ProudctSection.jsx';
@@ -24,22 +23,18 @@ import ContactHero from './components/contact/ContactHero.jsx';
 import ContactForm from './components/contact/ContactForm.jsx';
 import ContactInfoCard from './components/contact/ContactInfoCard.jsx';
 import ReturnPolicyPage from './components/returnpolixy/ReturnPolicyPage.jsx';
-import Cart from './components/Cart.jsx'
+import Cart from './components/Cart.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
-// import OffersSection from './components/OffersSesction.jsx';
 import Login from './components/auth/LogIn.jsx';
 import Register from './components/auth/regester.jsx';
 import ProductDetails from './components/details/ProductDetails.jsx';
-import RatePage from '../src/components/rate/RatePage.jsx'
-function App() {
-  const [count, setCount] = useState(0)
+import RatePage from './components/rate/hub/RatePage.jsx';
 
+function App() {
   return (
     <Router>
-    
-        <ScrollToTop/>
-      <div className='app '>
-        
+      <ScrollToTop />
+      <div className="app">
         <NavBar />
         <Routes>
           <Route
@@ -47,7 +42,6 @@ function App() {
             element={
               <div>
                 <HeroSection />
-               {/* <OffersSection /> */}
                 <PestSeler />
                 <TradeMarks />
                 <MainDepartment />
@@ -61,17 +55,12 @@ function App() {
               </div>
             }
           />
-         <Route path="/cart" element={<Cart/>} />
-          <Route
-            path="/all-products"
-            element={
-              <AllProudcts />
-            }
-          />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/all-products" element={<AllProudcts />} />
           <Route
             path="/about"
             element={
-              <div className="about_pages ">
+              <div className="about_pages">
                 <HeroStory />
                 <CoreValues />
                 <StatsCounter />
@@ -80,10 +69,7 @@ function App() {
               </div>
             }
           />
-          <Route path="/returnpolicy"
-            element={
-              <ReturnPolicyPage />} />
-
+          <Route path="/returnpolicy" element={<ReturnPolicyPage />} />
           <Route
             path="/contact"
             element={
@@ -97,13 +83,13 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/product/:id" element={<ProductDetails />} />
-          <Route path="/rate" element={<RatePage/>} />
+          <Route path="/rate" element={<RatePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-
       </div>
       <Footer />
     </Router>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import {
-  ShoppingBag,
-  Plus,
-  Minus,
-  Heart,
-  ShieldCheck,
-  Truck,
-  RotateCcw,
-  ArrowRight,
-  Star,
-  ChevronRight,
-  ChevronLeft
-} from 'lucide-react';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
+
+function getSafeImageUrl(rawUrl, fallback = '') {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -26,23 +29,48 @@ const ProductDetails = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
+    const cleanId = String(id || '').trim().slice(0, 64);
+
     setLoading(true);
     setError('');
     setQuantity(1);
     setIsFavorite(false);
 
+    if (!cleanId) {
+      setProduct(null);
+      setSelectedImage('');
+      setError('معرف المنتج غير صالح.');
+      setLoading(false);
+      return () => controller.abort();
+    }
+
     const fetchProduct = async () => {
       try {
-        const { data } = await axios.get(`https://dummyjson.com/products/${id}`);
+        const { data } = await axios.get(
+          `https://dummyjson.com/products/${encodeURIComponent(cleanId)}`,
+          { signal: controller.signal, timeout: 10000 }
+        );
 
-        if (isMounted) {
-          setProduct(data);
-          setSelectedImage(data.images?.[0] || data.thumbnail || '');
+        if (!controller.signal.aborted) {
+          const rawImages = Array.isArray(data?.images) ? data.images : [];
+          const safeImages = rawImages
+            .map((img) => getSafeImageUrl(img, ''))
+            .filter(Boolean);
+          const safeThumb = getSafeImageUrl(data?.thumbnail, '');
+          const list = safeImages.length ? safeImages : [safeThumb].filter(Boolean);
+
+          setProduct(data && typeof data === 'object' ? data : null);
+          setSelectedImage(list[0] || '');
           setLoading(false);
         }
       } catch (err) {
-        if (isMounted) {
+        if (axios.isCancel?.(err) || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+        if (!controller.signal.aborted) {
+          setProduct(null);
+          setSelectedImage('');
           setError('تعذر تحميل بيانات المنتج حالياً.');
           setLoading(false);
         }
@@ -52,24 +80,28 @@ const ProductDetails = () => {
     fetchProduct();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
   }, [id]);
 
   const handleAddToCart = () => {
-    alert(`تمت إضافة (${quantity}) من "${product.title}" إلى السلة 🛒`);
+    if (!product) return;
+    const safeTitle = String(product.title || 'منتج').slice(0, 120);
+    alert(`تمت إضافة (${quantity}) من "${safeTitle}" إلى السلة 🛒`);
   };
+
+  void isFavorite;
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-8 animate-pulse" dir="rtl">
+      <div
+        className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-8 animate-pulse"
+        dir="rtl"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
           <div className="h-4 w-48 bg-white/50 rounded mb-6" />
 
-          {/* الكارت الرئيسي */}
           <div className="bg-white/70 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* صور المنتج */}
             <div className="lg:col-span-6 flex flex-col gap-4">
               <div className="aspect-square w-full bg-gray-200/80 rounded-2xl" />
               <div className="flex items-center gap-3">
@@ -79,7 +111,6 @@ const ProductDetails = () => {
               </div>
             </div>
 
-            {/* تفاصيل المنتج */}
             <div className="lg:col-span-6 flex flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex justify-between">
@@ -125,12 +156,20 @@ const ProductDetails = () => {
     );
   }
 
-  const images = product.images?.length ? product.images : [product.thumbnail].filter(Boolean);
-  const currentIndex = Math.max(0, images.indexOf(selectedImage));
+  const rawImages = Array.isArray(product.images) ? product.images : [];
+  const safeImages = rawImages.map((img) => getSafeImageUrl(img, '')).filter(Boolean);
+  const safeThumb = getSafeImageUrl(product.thumbnail, '');
+  const images = safeImages.length ? safeImages : [safeThumb].filter(Boolean);
+  const activeImage = getSafeImageUrl(selectedImage, images[0] || '');
+  const currentIndex = Math.max(0, images.indexOf(activeImage));
+  const safeTitle = String(product.title || 'منتج');
+
   const oldPrice =
-    product.discountPercentage > 0
-      ? product.price / (1 - product.discountPercentage / 100)
+    Number(product.discountPercentage) > 0 && Number(product.discountPercentage) < 100
+      ? (Number(product.price) || 0) / (1 - Number(product.discountPercentage) / 100)
       : null;
+
+  void oldPrice;
 
   const handlePrevImage = () => {
     if (images.length <= 1) return;
@@ -147,23 +186,29 @@ const ProductDetails = () => {
   return (
     <div className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-8" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className=" flex items-center gap-2 text-xs text-gray-500 pb-3">
-          <Link to="/" className="hover:text-pink-600">الرئيسية</Link>
+        <div className="flex items-center gap-2 text-xs text-gray-500 pb-3">
+          <Link to="/" className="hover:text-pink-600">
+            الرئيسية
+          </Link>
           <span>/</span>
-          <Link to="/all-products" className="hover:text-pink-600">المنتجات</Link>
+          <Link to="/all-products" className="hover:text-pink-600">
+            المنتجات
+          </Link>
           <span>/</span>
-          <span className="text-gray-900 font-bold truncate">{product.title}</span>
+          <span className="text-gray-900 font-bold truncate">{safeTitle}</span>
         </div>
 
         <div className="bg-white/70 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* صور المنتج */}
           <div className="lg:col-span-6 flex flex-col gap-4">
             <div className="relative aspect-square w-full bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
-              <img
-                src={selectedImage || images[0]}
-                alt={product.title}
-                className="w-full h-full object-contain p-4"
-              />
+              {activeImage && (
+                <img
+                  src={activeImage}
+                  alt={safeTitle}
+                  className="w-full h-full object-contain p-4"
+                />
+              )}
 
               {images.length > 1 && (
                 <>
@@ -191,90 +236,95 @@ const ProductDetails = () => {
               <div className="flex items-center gap-3 overflow-x-auto pb-1">
                 {images.map((img, idx) => (
                   <button
-                    key={idx}
+                    key={`${img}-${idx}`}
                     type="button"
                     onClick={() => setSelectedImage(img)}
                     className={`w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition bg-gray-50 ${
-                      (selectedImage || images[0]) === img
+                      activeImage === img
                         ? 'border-pink-600'
                         : 'border-gray-200 opacity-75 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={img}
-                      alt={`${product.title} ${idx + 1}`}
+                      alt={`${safeTitle} ${idx + 1}`}
                       className="w-full h-full object-contain p-1"
                     />
                   </button>
                 ))}
               </div>
             )}
-          </div>
-
-          {/* تفاصيل المنتج والشراء */}
+          </div> 
+         {/* تفاصيل المنتج والشراء */}
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 pb-15">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-2 rounded-full animate-pulse">
-                  {product.brand || product.category}
+                  {String(product.brand || product.category || 'منتج')}
                 </span>
                 <span
                   className={`text-xs font-bold ${
-                    product.stock > 0 ? 'text-emerald-600' : 'text-red-500'
+                    safeStock > 0 ? 'text-emerald-600' : 'text-red-500'
                   }`}
                 >
-                  {product.stock > 0 ? `متوفر (${product.stock} قطعة)` : 'غير متوفر حالياً'}
+                  {safeStock > 0 ? `متوفر (${safeStock} قطعة)` : 'غير متوفر حالياً'}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black text-gray-900 pb-3 ">
-                {product.title}
+              <h1 className="text-2xl sm:text-3xl font-black text-gray-900 pb-3">
+                {safeTitle}
               </h1>
 
               <div className="flex items-center gap-2 text-xs text-gray-600 pb-5">
                 <div className="flex items-center gap-1 text-amber-500 font-bold">
                   <Star className="w-4 h-4 fill-amber-400" />
-                  <span>{product.rating}</span>
+                  <span>{Math.max(0, Math.min(5, Number(product.rating) || 0)).toFixed(1)}</span>
                 </div>
-                <span>({product.reviews?.length || 0} تقييم)</span>
+                <span>({Array.isArray(product.reviews) ? product.reviews.length : 0} تقييم)</span>
               </div>
 
-              <div className="flex items-baseline gap-3  border-b border-gray-100 pb-3">
+              <div className="flex items-baseline gap-3 border-b border-gray-100 pb-3">
                 <span className="text-3xl font-black text-pink-600 pl-2">
-                  ${Number(product.price).toFixed(2)}
+                  ${safePrice.toFixed(2)}
                 </span>
                 {oldPrice && (
                   <span className="text-sm text-gray-400 line-through">
                     ${oldPrice.toFixed(2)}
                   </span>
                 )}
-                {product.discountPercentage > 0 && (
+                {safeDiscount > 0 && (
                   <span className="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">
-                    وفر {Math.round(product.discountPercentage)}%
+                    وفر {Math.round(safeDiscount)}%
                   </span>
                 )}
               </div>
 
-              <p dir='ltr' className="text-sm text-gray-600 leading-relaxed pt-3">
-                {product.description}
+              <p className="text-sm text-gray-600 leading-relaxed pt-3">
+                {String(product.description || '')}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-40">
                 <div className="flex items-center border border-gray-200 rounded-xl bg-gray-50 overflow-hidden">
                   <button
                     type="button"
+                    disabled={safeStock <= 0}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-10 h-11 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition cursor-pointer"
+                    className="w-10 h-11 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition cursor-pointer disabled:opacity-50"
                   >
                     <Minus className="w-4 h-4" />
                   </button>
-                  <span className="w-11 text-center text-sm font-bold text-gray-900 ">{quantity}</span>
+                  <span className="w-11 text-center text-sm font-bold text-gray-900">
+                    {quantity}
+                  </span>
                   <button
                     type="button"
+                    disabled={safeStock <= 0}
                     onClick={() =>
-                      setQuantity((q) => (product.stock ? Math.min(product.stock, q + 1) : q + 1))
+                      setQuantity((q) =>
+                        safeStock > 0 ? Math.min(safeStock, q + 1) : Math.min(99, q + 1)
+                      )
                     }
-                    className="w-10 h-11 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition cursor-pointer"
+                    className="w-10 h-11 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -282,7 +332,7 @@ const ProductDetails = () => {
 
                 <button
                   type="button"
-                  disabled={product.stock <= 0}
+                  disabled={safeStock <= 0}
                   onClick={handleAddToCart}
                   className="flex-1 min-w-[200px] bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                 >
@@ -301,7 +351,7 @@ const ProductDetails = () => {
                   }`}
                 >
                   <Heart
-                    className={`w-5 h-5 transition-colors  ${
+                    className={`w-5 h-5 transition-colors ${
                       isFavorite
                         ? 'fill-red-500 text-red-500'
                         : 'group-hover:fill-red-500'
