@@ -19,50 +19,29 @@ const countries = [
         </div>
 
         {/* الشريط العلوي الخمس عناصر (Top Features Bar) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 py-6 border-t border-b border-slate-800/80 text-xs">
-          {/* 1. ابحثي عن متجر */}
-          <a href="#" className="flex items-center gap-3 group hover:text-[#d82274] active:text-[#d82274] transition-colors">
-            <span className="text-[#d82274] text-lg">📍</span>
-            <div>
-              <span className="font-bold block text-white group-hover:text-[#d82274] group-active:text-[#d82274]">ابحثي عن متجر</span>
-              <span className="text-slate-400 text-[11px]">اختاري الفرع الأقرب لكِ</span>
-            </div>
-          </a>
+        <div className=" grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 py-6 border-t border-b border-slate-800/80 text-xs ">
+       
 
           {/* 2. محادثة خدمة العملاء */}
-          <button type="button" className="flex items-center gap-3 group text-right hover:text-[#d82274] active:text-[#d82274] transition-colors w-full">
-            <span className="text-[#d82274] text-lg">💬</span>
-            <span className="font-bold text-white group-hover:text-[#d82274] group-active:text-[#d82274] ">
+          <button type="button" className="flex items-center gap-3 group text-center hover:text-[#d82274] active:text-[#d82274] transition-colors w-full cursor-pointer">
+         
+            <span className="font-bold text-white  group-hover:text-[#d82274] group-active:text-[#d82274] ">
               محادثة خدمة العملاء
             </span>
           </button>
 
-          {/* 3. حملي التطبيق */}
-          <a href="#" className="flex items-center gap-3 group hover:text-[#d82274] active:text-[#d82274] transition-colors">
-            <span className="text-[#d82274] text-lg">📱</span>
-            <div>
-              <strong className="block text-white group-hover:text-[#d82274] group-active:text-[#d82274]">حملي التطبيق</strong>
-              <span className="text-slate-400 text-[11px]">حمليه الآن للتسوق</span>
-            </div>
-          </a>
+         
 
           {/* 4. الرسائل النصية */}
           <a href="#" className="flex items-center gap-3 group hover:text-[#d82274] active:text-[#d82274] transition-colors">
-            <span className="text-[#d82274] text-lg">💬</span>
+
             <div>
               <strong className="block text-white group-hover:text-[#d82274] group-active:text-[#d82274]">رسائل مكه</strong>
               <span className="text-slate-400 text-[11px]">اشتركي الآن</span>
             </div>
           </a>
 
-          {/* 5. بطاقة الائتمان */}
-          <a href="#" className="flex items-center gap-3 group hover:text-[#d82274] active:text-[#d82274] transition-colors">
-            <span className="text-[#d82274] text-lg">💳</span>
-            <div className="leading-tight">
-              <strong className="block text-white group-hover:text-[#d82274] group-active:text-[#d82274] text-xs">بطاقة مكه الائتمانية</strong>
-              <span className="text-slate-400 text-[11px]">خصم 25%؟ <span className="underline text-[#d82274]">التفاصيل</span></span>
-            </div>
-          </a>
+     
         </div>
 
         {/* القسم الأوسط (شبكة الأقسام + النشرة البريدية والنص الكبير) */}
@@ -82,11 +61,8 @@ const countries = [
                 <li><Link to="/transparency" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">شفافية التوريد</Link></li>
                 <li><Link to="/affiliation" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">التسويق بالعمولة</Link></li>
                 <li><Link to="/events" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الفعاليات</Link></li>
-                <li><Link to="/gift-cards" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">بطاقات الهدايا</Link></li>
-                <li><Link to="/global-sites" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">المواقع العالمية</Link></li>
-                <li><Link to="/diversity-inclusion" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">التنوع والشمول</Link></li>
-                <li><Link to="/entrepreneurship" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">حاضنة الأعمال</Link></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">إعادة التدوير</a></li>
+
+
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الإبلاغ عن ثغرة</a></li>
               </ul>
             </div>
@@ -95,19 +71,15 @@ const countries = [
             <div style={{ lineHeight: '2' }}>
               <h3 className="text-white font-bold text-sm border-r-2 border-[#d82274] pr-2">مكه بي</h3>
               <ul className="space-y-2 text-slate-300">
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">برنامج الولاء</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">البطاقة الائتمانية</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">المعرض</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">حالة الطلب</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">سجل المشتريات</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">إعدادات الحساب</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">خدمات التجميل</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الإنعاش التلقائي</a></li>
+             
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">العروض المميزة</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">سوق المكافآت</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">المفضلات</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">فرعك المفضل</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">توصيل اليوم نفسه</a></li>
+             
               </ul>
             </div>
 
@@ -117,15 +89,15 @@ const countries = [
               <ul className="space-y-2 text-slate-300">
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">خدمة العملاء</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الإرجاع والاستبدال</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">خيارات التوصيل</a></li>
+
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الشحن</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الفواتير والدفع</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الشحن الدولي</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">دليل الشراء</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الأسئلة الشائعة</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">فروع الشركاء</a></li>
+        
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">مواقع الفروع</a></li>
-                <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">الدفع الميسر</a></li>
+
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">سهولة الاستخدام</a></li>
                 <li><a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">عناية المراهقين</a></li>
               </ul>
@@ -133,8 +105,8 @@ const countries = [
 
             {/* المنطقة واللغة */}
            <div>
-  <h3 className="text-white font-bold text-sm border-r-2 border-[#d82274] pr-2">المنطقة واللغة</h3>
-  <div className="space-y-2 pt-1">
+  <h3 className="text-white font-bold text-sm border-r-2 border-[#d82274] pr-2 ">المنطقة واللغة</h3>
+  <div className="space-y-2 pt-2 " >
     {countries.map((country) => {
       const isSelected = selectedCountry === country.id;
       return (
@@ -148,7 +120,7 @@ const countries = [
               : 'bg-[#1b2038] border border-slate-700/60 text-slate-300 hover:text-white active:text-white'
           }`}
         >
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5 ">
             <span>{country.flag}</span>
             <span>{country.name}</span>
           </span>
@@ -170,13 +142,13 @@ const countries = [
             </h2>
 
             {/* صندوق الاشتراك البريدي السريع */}
-            <div className="space-y-2">
+            <div className="space-y-2 pt-4">
   <button
     type="button"
     onClick={() => {
       // حط المسار هنا لاحقاً، مثلاً: navigate('/register') أو window.location.href = '/register'
     }}
-    className="w-full bg-[#d82274] hover:bg-[#c01a65] active:bg-[#a81557] text-white text-xs font-bold py-2.5 px-6 rounded transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[#d82274]/20 flex items-center justify-center gap-2 group"
+    className="w-full bg-[#d82274] hover:bg-[#c01a65] active:bg-[#a81557] text-white text-xs font-bold py-2.5 px-6 rounded transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[#d82274]/20 flex items-center justify-center gap-2 group cursor-pointer "
   >
     <span>انضمي إلينا الآن</span>
     {/* أنيميشن بسيط لسهم يتحرك حركة خفيفة جهة اليسار عند الهوفر */}
@@ -200,7 +172,7 @@ const countries = [
               <a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">شروط الاستخدام</a>
               <a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">إمكانية الوصول</a>
               <a href="#" className="hover:text-[#d82274] active:text-[#d82274] transition-colors">خريطة الموقع</a>
-              <button type="button" className="inline-flex items-center gap-1 hover:text-[#d82274] active:text-[#d82274] transition-colors">
+              <button type="button" className="inline-flex items-center gap-1 hover:text-[#d82274] active:text-[#d82274] transition-colors cursor-pointer">
                 <span>خيارات الخصوصية</span>
                 <span className="text-[#d82274]">✓</span>
               </button>

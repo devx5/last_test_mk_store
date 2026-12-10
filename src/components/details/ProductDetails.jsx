@@ -1,7 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import {
+  ChevronRight,
+  ChevronLeft,
+  Star,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Heart,
+  Truck,
+  ShieldCheck,
+  RotateCcw,
+  ArrowRight,
+} from 'lucide-react';
 
 function getSafeImageUrl(rawUrl, fallback = '') {
   const trimmed = String(rawUrl || '').trim();
@@ -164,12 +176,12 @@ const ProductDetails = () => {
   const currentIndex = Math.max(0, images.indexOf(activeImage));
   const safeTitle = String(product.title || 'منتج');
 
-  const oldPrice =
-    Number(product.discountPercentage) > 0 && Number(product.discountPercentage) < 100
-      ? (Number(product.price) || 0) / (1 - Number(product.discountPercentage) / 100)
-      : null;
+  const safePrice = Math.max(0, Number(product.price) || 0);
+  const safeDiscount = Math.max(0, Math.min(99, Number(product.discountPercentage) || 0));
+  const safeStock = Math.max(0, Math.floor(Number(product.stock) || 0));
 
-  void oldPrice;
+  const oldPrice =
+    safeDiscount > 0 ? safePrice / (1 - safeDiscount / 100) : null;
 
   const handlePrevImage = () => {
     if (images.length <= 1) return;
@@ -199,7 +211,6 @@ const ProductDetails = () => {
         </div>
 
         <div className="bg-white/70 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* صور المنتج */}
           <div className="lg:col-span-6 flex flex-col gap-4">
             <div className="relative aspect-square w-full bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
               {activeImage && (
@@ -220,6 +231,7 @@ const ProductDetails = () => {
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
+
                   <button
                     type="button"
                     onClick={handleNextImage}
@@ -254,8 +266,8 @@ const ProductDetails = () => {
                 ))}
               </div>
             )}
-          </div> 
-         {/* تفاصيل المنتج والشراء */}
+          </div>
+
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 pb-15">

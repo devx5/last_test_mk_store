@@ -3,7 +3,7 @@ import React from 'react';
 const contactMethods = [
  {
  id: 2,
- title: 'phone',
+ title: 'الهاتف',
  detail: '+201062773439',
  subText: 'متاحون يومياً من 9 صباحاً حتى 10 مساءً' ,
  icon: <i className="fa-solid fa-square-phone text-[30px] md:text-[40px]" style={{ color: " #25D366" }} />,
@@ -78,7 +78,7 @@ export default function ContactInfoCards() {
               <p className="font-extrabold text-slate-900 text-base mb-1" dir="ltr">
                 {item.detail}
               </p>
-              <p className="text-xs text-slate-500 mb-4">{item.subText}</p>
+              <p className="text-xs text-slate-500 pb-3">{item.subText}</p>
               <a
                 href={item.actionLink}
                 target="_blank"

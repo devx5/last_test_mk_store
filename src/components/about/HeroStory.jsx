@@ -8,7 +8,7 @@ export default function HeroStory() {
           {/* النص والقصة */}
           <div className="text-right space-y-6">
             <span className="inline-block px-4 py-1.5 rounded-full bg-pink-100 text-pink-700 text-sm font-bold">
-              قصتنا وبدايتنا 🌸
+              قصتنا وبدايتنا 
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-800 leading-tight">
               نؤمن أن الجمال الحقيقي يبدأ من العناية الصحيحة
@@ -26,7 +26,7 @@ export default function HeroStory() {
             <div className="aspect-4/3 rounded-3xl bg-gradient-to-tr from-pink-200 via-rose-100 to-amber-100 flex items-center justify-center text-6xl shadow-xl  ">
              <img className='w-full h-full' src={mekkah} alt="" />
             </div>
-            <div className="animate-bounce absolute -bottom-6 -right-6 bg-white/90 p-6 rounded-2xl shadow-lg hidden sm:block">
+            <div className="animate-bounce absolute -bottom-6 -right-6 bg-white/90 p-6 rounded-2xl shadow-lg  sm:block">
               <p className="text-2xl font-black text-pink-600">100%</p>
               <p className="text-xs text-slate-500 font-bold">منتجات أصلية ومضمونة</p>
             </div>

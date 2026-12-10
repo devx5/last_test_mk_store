@@ -29,11 +29,13 @@ import Login from './components/auth/LogIn.jsx';
 import Register from './components/auth/regester.jsx';
 import ProductDetails from './components/details/ProductDetails.jsx';
 import RatePage from './components/rate/hub/RatePage.jsx';
+import CustomCursor from './components/CustomCursor.jsx';
 
 function App() {
   return (
     <Router>
       <ScrollToTop />
+        <CustomCursor/>
       <div className="app">
         <NavBar />
         <Routes>

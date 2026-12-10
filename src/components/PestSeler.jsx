@@ -155,7 +155,7 @@ function PestSeler() {
               disabled={!canScrollRight}
               className={`absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full shadow-md flex items-center justify-center transition-all ${
                 canScrollRight
-                  ? 'bg-white text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white cursor-pointer'
+                  ? ' text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white cursor-pointer'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'
               }`}
             >
@@ -168,7 +168,7 @@ function PestSeler() {
               disabled={!canScrollLeft}
               className={`absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full shadow-md flex items-center justify-center transition-all ${
                 canScrollLeft
-                  ? 'bg-white text-gray-700 hover:bg-pink-600 active:bg-pink-600 active:text-white hover:text-white cursor-pointer'
+                  ? ' text-gray-700 hover:bg-pink-600 active:bg-pink-600 active:text-white hover:text-white cursor-pointer'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'
               }`}
             >
@@ -196,6 +196,7 @@ function PestSeler() {
                       <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm z-10 animate-pulse">
                         {product.badge}
                       </span>
+                     < Link to={`/product/${product.id}`} title="details" className="absolute inset-0 z-20" />
                       {safeImg && (
                         <img
                           className="w-full h-full object-cover transition-transform duration-300 hover:scale-105 active:scale-105"
@@ -203,6 +204,7 @@ function PestSeler() {
                           alt={safeAlt}
                         />
                       )}
+                      <Link/>
                     </div>
 
                     <div className="p-4 flex flex-col flex-grow">

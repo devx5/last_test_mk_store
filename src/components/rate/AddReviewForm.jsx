@@ -37,15 +37,15 @@ export default function AddReviewForm({ onAddReview }) {
 
   return (
     <div className="max-w-3xl mx-auto w-full bg-white/80 border-green-200 rounded-2xl shadow-lg p-10 border">
-      <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center justify-end gap-2">
-        أضف تقييمك ورأيك بكل شفافية
+      <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center justify-start gap-2">
         <MessageSquare className="text-emerald-600 flex justify-end" size={24} />
+        أضف تقييمك ورأيك بكل شفافية
       </h3>
 
       <form className="space-y-5" onSubmit={handleSubmitReview}>
         {/* تفاعل النجوم */}
         <div>
-          <label className="text-sm font-medium text-gray-700 py-3 flex justify-end">تقييمك للمنتجات:</label>
+          <label className="text-sm font-medium text-gray-700 py-3 flex justify-start">تقييمك للمنتجات:</label>
           <div dir="rtl" className="flex justify-start space-x-1 space-x-reverse cursor-pointer">
             {[...Array(5)].map((_, index) => {
               const starValue = index + 1;
@@ -68,7 +68,7 @@ export default function AddReviewForm({ onAddReview }) {
         </div>
 
         <div>
-          <label className="text-sm font-medium text-gray-700 py-2 flex justify-end">الاسم:</label>
+          <label className="text-sm font-medium text-gray-700 py-2 flex justify-start">الاسم:</label>
           <input
             type="text"
             maxLength={80}
@@ -81,7 +81,7 @@ export default function AddReviewForm({ onAddReview }) {
         </div>
 
         <div>
-          <label className="block py-3 text-sm font-medium text-gray-700 mb-1 flex justify-end">رأيك أو تعليقك:</label>
+          <label className="block py-3 text-sm font-medium text-gray-700 mb-1 flex justify-start">رأيك أو تعليقك:</label>
           <textarea
             rows="3"
             maxLength={1000}
